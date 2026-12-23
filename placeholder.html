@@ -101,161 +101,635 @@
 
 
 
-
-
-<!-- RXNET: CHROME DOWNLOAD DRAG DIAGNOSTIC -->
-
 <style>
-#rx-drag-test {
-  background: #20242b;
-  color: #e5e7eb;
-  border: 2px dashed #64748b;
-  border-radius: 10px;
-  padding: 35px 20px;
+#rxSheetViewer {
+  --sv-bg: #171a20;
+  --sv-panel: #222630;
+  --sv-border: #3b414d;
+  --sv-text: #e5e9f0;
+  --sv-muted: #9ba5b5;
+  --sv-accent: #4d91e8;
+  color: var(--sv-text);
+  background: var(--sv-bg);
+  border: 1px solid var(--sv-border);
+  border-radius: 9px;
+  font: 14px Arial, sans-serif;
+  overflow: hidden;
+  min-height: 430px;
+}
+
+#rxSheetViewer * { box-sizing: border-box; }
+
+#rxSheetViewer .sv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: var(--sv-panel);
+  border-bottom: 1px solid var(--sv-border);
+}
+
+#rxSheetViewer button {
+  border: 1px solid var(--sv-border);
+  background: #303744;
+  color: var(--sv-text);
+  border-radius: 5px;
+  padding: 7px 11px;
+  cursor: pointer;
+}
+
+#rxSheetViewer button:hover { background: #414c5e; }
+#rxSheetViewer button:disabled { opacity: .4; cursor: default; }
+
+#rxSheetViewer input {
+  background: #151820;
+  color: var(--sv-text);
+  border: 1px solid var(--sv-border);
+  border-radius: 5px;
+  padding: 8px;
+  min-width: 100px;
+}
+
+#rxSheetViewer .sv-search {
+  flex: 1;
+  min-width: 150px;
+}
+
+#rxSheetViewer .sv-drop {
+  margin: 12px;
+  min-height: 115px;
+  border: 2px dashed #596579;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
-  margin: 20px auto;
-  max-width: 850px;
+  gap: 7px;
+  color: var(--sv-muted);
+  padding: 20px;
   transition: .15s;
 }
-#rx-drag-test.drag-active {
-  border-color: #22c55e;
-  background: #26372d;
+
+#rxSheetViewer .sv-drop.sv-over {
+  border-color: var(--sv-accent);
+  background: #26364b;
+  color: white;
 }
-#rx-drag-test h2 { margin: 0 0 10px; }
-#rx-drag-results {
-  background: #171a20;
-  color: #d1d5db;
-  padding: 15px;
-  margin: 15px auto;
-  max-width: 850px;
-  border-radius: 8px;
-  font: 13px/1.6 monospace;
+
+#rxSheetViewer .sv-drop strong {
+  color: var(--sv-text);
+  font-size: 16px;
+}
+
+#rxSheetViewer .sv-files,
+#rxSheetViewer .sv-sheets {
+  display: flex;
+  gap: 4px;
+  padding: 8px 10px 0;
+  overflow-x: auto;
+  background: var(--sv-panel);
+}
+
+#rxSheetViewer .sv-tab {
+  white-space: nowrap;
+  border-radius: 5px 5px 0 0;
+  border-bottom: 0;
+}
+
+#rxSheetViewer .sv-tab.active {
+  background: var(--sv-bg);
+  border-color: var(--sv-border);
+  color: white;
+}
+
+#rxSheetViewer .sv-status {
+  padding: 7px 11px;
+  color: var(--sv-muted);
+  font-size: 12px;
+  background: var(--sv-panel);
+  border-top: 1px solid var(--sv-border);
+}
+
+#rxSheetViewer .sv-grid-wrap {
+  overflow: auto;
+  max-height: 65vh;
+  min-height: 240px;
+  background: white;
+  color: #202020;
+}
+
+#rxSheetViewer table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font: 13px Arial, sans-serif;
+  color: #202020;
+}
+
+#rxSheetViewer th,
+#rxSheetViewer td {
+  border-right: 1px solid #d6d9de;
+  border-bottom: 1px solid #d6d9de;
+  padding: 4px 7px;
+  min-width: 90px;
+  height: 25px;
+  max-width: 400px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  min-height: 100px;
+  vertical-align: middle;
 }
-#rx-drag-results .success { color: #4ade80; }
-#rx-drag-results .warning { color: #fbbf24; }
-#rx-drag-results .error { color: #f87171; }
+
+#rxSheetViewer thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #e9edf2;
+  text-align: center;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+#rxSheetViewer .sv-row-head {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #e9edf2;
+  text-align: center;
+  min-width: 48px;
+  width: 48px;
+  font-weight: bold;
+}
+
+#rxSheetViewer thead .sv-row-head { z-index: 4; }
+
+#rxSheetViewer td.sv-match {
+  background: #fff2a8;
+  outline: 2px solid #e4ae00;
+  outline-offset: -2px;
+}
+
+#rxSheetViewer .sv-empty {
+  padding: 35px;
+  text-align: center;
+  color: #667085;
+}
+
+#rxSheetViewer .sv-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+#rxSheetViewer .sv-zoom-label {
+  min-width: 42px;
+  text-align: center;
+  color: var(--sv-muted);
+}
 </style>
 
-<div id="rx-drag-test">
-  <h2>📊 Spreadsheet Drag Diagnostic</h2>
-  <p>Drag a downloaded attachment here from Chrome Downloads.</p>
-  <small>Nothing will be uploaded or transmitted.</small>
+<div id="rxSheetViewer">
+  <div class="sv-toolbar">
+    <strong>Spreadsheet Viewer</strong>
+    <input id="svSearch" class="sv-search" type="search"
+           placeholder="Search this worksheet...">
+    <button id="svPrev" title="Previous match">↑</button>
+    <button id="svNext" title="Next match">↓</button>
+
+    <div class="sv-controls">
+      <button id="svZoomOut" title="Zoom out">−</button>
+      <span id="svZoomLabel" class="sv-zoom-label">100%</span>
+      <button id="svZoomIn" title="Zoom in">+</button>
+    </div>
+  </div>
+
+  <div id="svDrop" class="sv-drop">
+    <strong>Drop Excel or CSV files here</strong>
+    <span>Drag attachments from Chrome's Downloads menu into this area.</span>
+    <span>Supports .xlsx, .xls, and .csv</span>
+  </div>
+
+  <div id="svFiles" class="sv-files"></div>
+  <div id="svSheets" class="sv-sheets"></div>
+
+  <div id="svGridWrap" class="sv-grid-wrap">
+    <div class="sv-empty">Waiting for a spreadsheet...</div>
+  </div>
+
+  <div id="svStatus" class="sv-status">
+    Ready · Files are processed locally in your browser.
+  </div>
 </div>
 
-<div id="rx-drag-results">
-Waiting for a file...
-</div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 
 <script>
 (() => {
-  const zone = document.getElementById('rx-drag-test');
-  const output = document.getElementById('rx-drag-results');
+  const root = document.getElementById("rxSheetViewer");
+  if (!root) return;
 
-  function report(message, type = '') {
-    const line = document.createElement('div');
-    line.textContent = message;
-    if (type) line.className = type;
-    output.appendChild(line);
+  const $ = id => document.getElementById(id);
+
+  const drop = $("svDrop");
+  const filesBar = $("svFiles");
+  const sheetsBar = $("svSheets");
+  const gridWrap = $("svGridWrap");
+  const status = $("svStatus");
+  const searchBox = $("svSearch");
+
+  let workbooks = [];
+  let activeFile = 0;
+  let activeSheet = 0;
+  let zoom = 100;
+  let matches = [];
+  let matchIndex = -1;
+
+  function setStatus(message) {
+    status.textContent = message;
   }
 
-  function reset() {
-    output.replaceChildren();
-  }
-
-  zone.addEventListener('dragenter', e => {
-    e.preventDefault();
-    zone.classList.add('drag-active');
-  });
-
-  zone.addEventListener('dragover', e => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'copy';
-  });
-
-  zone.addEventListener('dragleave', e => {
-    if (!zone.contains(e.relatedTarget)) {
-      zone.classList.remove('drag-active');
+  function columnName(n) {
+    let name = "";
+    while (n >= 0) {
+      name = String.fromCharCode(n % 26 + 65) + name;
+      n = Math.floor(n / 26) - 1;
     }
-  });
+    return name;
+  }
 
-  zone.addEventListener('drop', async e => {
-    e.preventDefault();
-    zone.classList.remove('drag-active');
-    reset();
+  function activeWorkbook() {
+    return workbooks[activeFile];
+  }
 
-    const dt = e.dataTransfer;
+  function activeWorksheet() {
+    const wb = activeWorkbook();
+    return wb && wb.workbook.Sheets[wb.workbook.SheetNames[activeSheet]];
+  }
 
-    report('=== DRAG EVENT RECEIVED ===', 'success');
-    report('DataTransfer types: ' +
-      Array.from(dt.types).join(', '));
+  function renderFileTabs() {
+    filesBar.replaceChildren();
 
-    report('File count: ' + dt.files.length);
-    report('Item count: ' + dt.items.length);
+    workbooks.forEach((item, index) => {
+      const button = document.createElement("button");
+      button.className = "sv-tab" + (index === activeFile ? " active" : "");
+      button.textContent = item.name;
+      button.title = item.name;
 
-    // Inspect individual drag items
-    for (let i = 0; i < dt.items.length; i++) {
-      const item = dt.items[i];
+      button.addEventListener("click", () => {
+        activeFile = index;
+        activeSheet = 0;
+        searchBox.value = "";
+        render();
+      });
 
-      report(`\nItem ${i + 1}:`);
-      report('  Kind: ' + item.kind);
-      report('  Type: ' + (item.type || '(none)'));
+      filesBar.appendChild(button);
+    });
+  }
 
-      if (item.kind === 'file') {
-        const file = item.getAsFile();
+  function renderSheetTabs() {
+    sheetsBar.replaceChildren();
 
-        if (file) {
-          await inspectFile(file);
-        } else {
-          report('  File object unavailable.', 'warning');
+    const wb = activeWorkbook();
+    if (!wb) return;
+
+    wb.workbook.SheetNames.forEach((name, index) => {
+      const button = document.createElement("button");
+      button.className = "sv-tab" + (index === activeSheet ? " active" : "");
+      button.textContent = name;
+
+      button.addEventListener("click", () => {
+        activeSheet = index;
+        searchBox.value = "";
+        render();
+      });
+
+      sheetsBar.appendChild(button);
+    });
+  }
+
+  function getCellText(cell) {
+    if (!cell || cell.v === undefined || cell.v === null) return "";
+    try {
+      return cell.w !== undefined ? String(cell.w) :
+        XLSX.utils.format_cell(cell);
+    } catch {
+      return String(cell.v);
+    }
+  }
+
+  function renderGrid() {
+    const sheet = activeWorksheet();
+
+    if (!sheet || !sheet["!ref"]) {
+      gridWrap.innerHTML =
+        '<div class="sv-empty">This worksheet is empty.</div>';
+      return;
+    }
+
+    const range = XLSX.utils.decode_range(sheet["!ref"]);
+
+    const maxRows = 3000;
+    const maxCols = 80;
+
+    const endRow = Math.min(range.e.r, range.s.r + maxRows - 1);
+    const endCol = Math.min(range.e.c, range.s.c + maxCols - 1);
+
+    const table = document.createElement("table");
+    table.style.zoom = (zoom / 100);
+
+    const colgroup = document.createElement("colgroup");
+
+    const rowHeadCol = document.createElement("col");
+    rowHeadCol.style.width = "48px";
+    colgroup.appendChild(rowHeadCol);
+
+    for (let c = range.s.c; c <= endCol; c++) {
+      const col = document.createElement("col");
+      const width = sheet["!cols"] && sheet["!cols"][c];
+      col.style.width = width && width.wch
+        ? Math.max(50, Math.min(400, width.wch * 8)) + "px"
+        : "110px";
+      colgroup.appendChild(col);
+    }
+
+    table.appendChild(colgroup);
+
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    const corner = document.createElement("th");
+    corner.className = "sv-row-head";
+    corner.textContent = "";
+    headerRow.appendChild(corner);
+
+    for (let c = range.s.c; c <= endCol; c++) {
+      const th = document.createElement("th");
+      th.textContent = columnName(c);
+      headerRow.appendChild(th);
+    }
+
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+
+    const mergeStarts = new Map();
+    const mergedCells = new Set();
+
+    (sheet["!merges"] || []).forEach(merge => {
+      const key = merge.s.r + ":" + merge.s.c;
+      mergeStarts.set(key, merge);
+
+      for (let r = merge.s.r; r <= merge.e.r; r++) {
+        for (let c = merge.s.c; c <= merge.e.c; c++) {
+          if (r !== merge.s.r || c !== merge.s.c) {
+            mergedCells.add(r + ":" + c);
+          }
+        }
+      }
+    });
+
+    for (let r = range.s.r; r <= endRow; r++) {
+      const tr = document.createElement("tr");
+
+      const rowHead = document.createElement("th");
+      rowHead.className = "sv-row-head";
+      rowHead.textContent = r + 1;
+      tr.appendChild(rowHead);
+
+      for (let c = range.s.c; c <= endCol; c++) {
+        if (mergedCells.has(r + ":" + c)) continue;
+
+        const td = document.createElement("td");
+        const address = XLSX.utils.encode_cell({ r, c });
+        const cell = sheet[address];
+
+        td.textContent = getCellText(cell);
+        td.dataset.address = address;
+
+        const merge = mergeStarts.get(r + ":" + c);
+
+        if (merge) {
+          td.rowSpan = merge.e.r - merge.s.r + 1;
+          td.colSpan = merge.e.c - merge.s.c + 1;
+        }
+
+        if (cell && cell.t === "n") {
+          td.style.textAlign = "right";
+        }
+
+        const rowInfo = sheet["!rows"] && sheet["!rows"][r];
+        if (rowInfo && rowInfo.hpt) {
+          td.style.height = rowInfo.hpt + "pt";
+        }
+
+        tr.appendChild(td);
+      }
+
+      tbody.appendChild(tr);
+    }
+
+    table.appendChild(tbody);
+    gridWrap.replaceChildren(table);
+
+    if (range.e.r > endRow || range.e.c > endCol) {
+      setStatus(
+        "Showing a limited view of a large worksheet. " +
+        "Maximum display: " + maxRows + " rows × " + maxCols + " columns."
+      );
+    }
+  }
+
+  function render() {
+    renderFileTabs();
+    renderSheetTabs();
+    renderGrid();
+
+    const wb = activeWorkbook();
+    if (wb) {
+      setStatus(
+        wb.name + " · " +
+        wb.workbook.SheetNames[activeSheet] +
+        " · " + wb.workbook.SheetNames.length + " worksheet(s)"
+      );
+    }
+  }
+
+  async function loadFiles(fileList) {
+    if (typeof XLSX === "undefined") {
+      setStatus("Spreadsheet library did not load. Check whether the CDN is blocked.");
+      return;
+    }
+
+    const files = Array.from(fileList || []);
+    const validFiles = files.filter(file =>
+      /\.(xlsx|xls|csv|xlsm|xlsb)$/i.test(file.name)
+    );
+
+    if (!validFiles.length) {
+      setStatus("No supported spreadsheet files found.");
+      return;
+    }
+
+    for (const file of validFiles) {
+      try {
+        setStatus("Reading " + file.name + "...");
+
+        const buffer = await file.arrayBuffer();
+
+        const workbook = XLSX.read(buffer, {
+          type: "array",
+          cellDates: true,
+          cellNF: true,
+          cellStyles: true
+        });
+
+        workbooks.push({
+          name: file.name,
+          workbook
+        });
+
+      } catch (error) {
+        console.error(error);
+        setStatus("Could not read " + file.name + ": " + error.message);
+      }
+    }
+
+    if (workbooks.length) {
+      activeFile = workbooks.length - 1;
+      activeSheet = 0;
+      searchBox.value = "";
+      render();
+    }
+  }
+
+  function searchWorksheet() {
+    const query = searchBox.value.trim().toLowerCase();
+
+    matches = [];
+    matchIndex = -1;
+
+    gridWrap.querySelectorAll(".sv-match").forEach(cell => {
+      cell.classList.remove("sv-match");
+    });
+
+    if (!query) {
+      setStatus("Search cleared.");
+      return;
+    }
+
+    const sheet = activeWorksheet();
+    if (!sheet || !sheet["!ref"]) return;
+
+    const range = XLSX.utils.decode_range(sheet["!ref"]);
+
+    for (let r = range.s.r; r <= range.e.r; r++) {
+      for (let c = range.s.c; c <= range.e.c; c++) {
+        const address = XLSX.utils.encode_cell({ r, c });
+        const text = getCellText(sheet[address]).toLowerCase();
+
+        if (text.includes(query)) {
+          const element = gridWrap.querySelector(
+            '[data-address="' + address + '"]'
+          );
+          if (element) matches.push(element);
         }
       }
     }
 
-    // Inspect the FileList as well
-    for (let i = 0; i < dt.files.length; i++) {
-      const file = dt.files[i];
-
-      report(`\nFileList entry ${i + 1}:`);
-      await inspectFile(file);
-    }
-
-    // Inspect possible URL/text payloads
-    for (const type of ['text/uri-list', 'text/plain']) {
-      const value = dt.getData(type);
-
-      if (value) {
-        report(`\n${type}:`, 'warning');
-        report(value.substring(0, 1500));
-      }
-    }
-
-    report('\n=== DIAGNOSTIC COMPLETE ===', 'success');
-  });
-
-  async function inspectFile(file) {
-    report('  Filename: ' + file.name, 'success');
-    report('  MIME type: ' + (file.type || '(unknown)'));
-    report('  Size: ' + file.size + ' bytes');
-    report('  Last modified: ' +
-      (file.lastModified
-        ? new Date(file.lastModified).toLocaleString()
-        : '(unknown)'));
-
-    try {
-      const buffer = await file.slice(0, 16).arrayBuffer();
-      const bytes = Array.from(new Uint8Array(buffer));
-
-      report('  READ TEST: SUCCESS', 'success');
-      report('  First 16 bytes: ' +
-        bytes.map(b => b.toString(16).padStart(2, '0')).join(' '),
-        'success');
-
-    } catch (err) {
-      report('  READ TEST FAILED: ' + err.message, 'error');
+    if (matches.length) {
+      matchIndex = 0;
+      showMatch();
+    } else {
+      setStatus("No matches found for: " + query);
     }
   }
+
+  function showMatch() {
+    if (!matches.length) return;
+
+    matches.forEach(el => el.classList.remove("sv-match"));
+
+    const element = matches[matchIndex];
+    element.classList.add("sv-match");
+    element.scrollIntoView({ block: "center", inline: "center" });
+
+    setStatus(
+      "Match " + (matchIndex + 1) + " of " + matches.length +
+      " · Cell " + element.dataset.address
+    );
+  }
+
+  function moveMatch(direction) {
+    if (!matches.length) return;
+    matchIndex = (matchIndex + direction + matches.length) % matches.length;
+    showMatch();
+  }
+
+  function applyZoom() {
+    $("svZoomLabel").textContent = zoom + "%";
+    const table = gridWrap.querySelector("table");
+    if (table) table.style.zoom = zoom / 100;
+  }
+
+  drop.addEventListener("dragover", event => {
+    event.preventDefault();
+    drop.classList.add("sv-over");
+  });
+
+  drop.addEventListener("dragleave", () => {
+    drop.classList.remove("sv-over");
+  });
+
+  drop.addEventListener("drop", event => {
+    event.preventDefault();
+    drop.classList.remove("sv-over");
+    loadFiles(event.dataTransfer.files);
+  });
+
+  $("svPrev").addEventListener("click", () => moveMatch(-1));
+  $("svNext").addEventListener("click", () => moveMatch(1));
+
+  searchBox.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      if (matches.length) moveMatch(1);
+      else searchWorksheet();
+    }
+  });
+
+  searchBox.addEventListener("input", () => {
+    if (!searchBox.value.trim()) {
+      matches = [];
+      gridWrap.querySelectorAll(".sv-match").forEach(el =>
+        el.classList.remove("sv-match")
+      );
+      setStatus("Search cleared.");
+    }
+  });
+
+  $("svZoomIn").addEventListener("click", () => {
+    zoom = Math.min(160, zoom + 10);
+    applyZoom();
+  });
+
+  $("svZoomOut").addEventListener("click", () => {
+    zoom = Math.max(60, zoom - 10);
+    applyZoom();
+  });
+
+  // Expose a small reset function for troubleshooting.
+  window.rxSheetViewerReset = () => {
+    workbooks = [];
+    activeFile = 0;
+    activeSheet = 0;
+    filesBar.replaceChildren();
+    sheetsBar.replaceChildren();
+    gridWrap.innerHTML =
+      '<div class="sv-empty">Waiting for a spreadsheet...</div>';
+    setStatus("Viewer reset.");
+  };
+
 })();
 </script>
