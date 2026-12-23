@@ -98,3 +98,164 @@
     </script>
 </body>
 </html>
+
+
+
+
+
+<!-- RXNET: CHROME DOWNLOAD DRAG DIAGNOSTIC -->
+
+<style>
+#rx-drag-test {
+  background: #20242b;
+  color: #e5e7eb;
+  border: 2px dashed #64748b;
+  border-radius: 10px;
+  padding: 35px 20px;
+  text-align: center;
+  margin: 20px auto;
+  max-width: 850px;
+  transition: .15s;
+}
+#rx-drag-test.drag-active {
+  border-color: #22c55e;
+  background: #26372d;
+}
+#rx-drag-test h2 { margin: 0 0 10px; }
+#rx-drag-results {
+  background: #171a20;
+  color: #d1d5db;
+  padding: 15px;
+  margin: 15px auto;
+  max-width: 850px;
+  border-radius: 8px;
+  font: 13px/1.6 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 100px;
+}
+#rx-drag-results .success { color: #4ade80; }
+#rx-drag-results .warning { color: #fbbf24; }
+#rx-drag-results .error { color: #f87171; }
+</style>
+
+<div id="rx-drag-test">
+  <h2>📊 Spreadsheet Drag Diagnostic</h2>
+  <p>Drag a downloaded attachment here from Chrome Downloads.</p>
+  <small>Nothing will be uploaded or transmitted.</small>
+</div>
+
+<div id="rx-drag-results">
+Waiting for a file...
+</div>
+
+<script>
+(() => {
+  const zone = document.getElementById('rx-drag-test');
+  const output = document.getElementById('rx-drag-results');
+
+  function report(message, type = '') {
+    const line = document.createElement('div');
+    line.textContent = message;
+    if (type) line.className = type;
+    output.appendChild(line);
+  }
+
+  function reset() {
+    output.replaceChildren();
+  }
+
+  zone.addEventListener('dragenter', e => {
+    e.preventDefault();
+    zone.classList.add('drag-active');
+  });
+
+  zone.addEventListener('dragover', e => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+
+  zone.addEventListener('dragleave', e => {
+    if (!zone.contains(e.relatedTarget)) {
+      zone.classList.remove('drag-active');
+    }
+  });
+
+  zone.addEventListener('drop', async e => {
+    e.preventDefault();
+    zone.classList.remove('drag-active');
+    reset();
+
+    const dt = e.dataTransfer;
+
+    report('=== DRAG EVENT RECEIVED ===', 'success');
+    report('DataTransfer types: ' +
+      Array.from(dt.types).join(', '));
+
+    report('File count: ' + dt.files.length);
+    report('Item count: ' + dt.items.length);
+
+    // Inspect individual drag items
+    for (let i = 0; i < dt.items.length; i++) {
+      const item = dt.items[i];
+
+      report(`\nItem ${i + 1}:`);
+      report('  Kind: ' + item.kind);
+      report('  Type: ' + (item.type || '(none)'));
+
+      if (item.kind === 'file') {
+        const file = item.getAsFile();
+
+        if (file) {
+          await inspectFile(file);
+        } else {
+          report('  File object unavailable.', 'warning');
+        }
+      }
+    }
+
+    // Inspect the FileList as well
+    for (let i = 0; i < dt.files.length; i++) {
+      const file = dt.files[i];
+
+      report(`\nFileList entry ${i + 1}:`);
+      await inspectFile(file);
+    }
+
+    // Inspect possible URL/text payloads
+    for (const type of ['text/uri-list', 'text/plain']) {
+      const value = dt.getData(type);
+
+      if (value) {
+        report(`\n${type}:`, 'warning');
+        report(value.substring(0, 1500));
+      }
+    }
+
+    report('\n=== DIAGNOSTIC COMPLETE ===', 'success');
+  });
+
+  async function inspectFile(file) {
+    report('  Filename: ' + file.name, 'success');
+    report('  MIME type: ' + (file.type || '(unknown)'));
+    report('  Size: ' + file.size + ' bytes');
+    report('  Last modified: ' +
+      (file.lastModified
+        ? new Date(file.lastModified).toLocaleString()
+        : '(unknown)'));
+
+    try {
+      const buffer = await file.slice(0, 16).arrayBuffer();
+      const bytes = Array.from(new Uint8Array(buffer));
+
+      report('  READ TEST: SUCCESS', 'success');
+      report('  First 16 bytes: ' +
+        bytes.map(b => b.toString(16).padStart(2, '0')).join(' '),
+        'success');
+
+    } catch (err) {
+      report('  READ TEST FAILED: ' + err.message, 'error');
+    }
+  }
+})();
+</script>
