@@ -432,7 +432,7 @@ const searchItems = [
         { name: "CFRx Tote Scanner  #Operational", url: "/rxnet/totescannerv2" },
         { name: "2027 Sick Time Policy FAQs  #Human Resources", url: "https://portaldoctool.cvs.com/retailportalfiles/radar_store/temp/store/Retail_Sick_Time_FAQ_Final_20261208141216482.pdf" },
         { name: "Nadia  #Human Resources", url: "https://authsvc.cvshealth.com/idp/startSSO.ping?PartnerSpId=urn%3Aauth0%3Avalence-prod-us%3Acvs-health-coach" },
-        { name: "Nebulizer 1-Pager Quick Reference  #Dispensing", url: "https://portaldoctool.cvs.com/retailportalfiles/radar_store/temp/fm/CVS_Nebulizer_Reference_December_2026_20261217160032464.pptx_2pdf.pdf" },
+        { name: "Nebulizers 1-Pager Quick Reference  #Dispensing", url: "https://portaldoctool.cvs.com/retailportalfiles/radar_store/temp/fm/CVS_Nebulizer_Reference_December_2026_20261217160032464.pptx_2pdf.pdf" },
         { name: "Sanofi Temperature Excursions  #Clinical", url: "https://www.sanofimedicalinformation.com/s/stability-calculator?language=en_US&CN=US&HCP=Yes" },
         { name: "XXXXXXXXXXXXXXX  #XXXXXXXXXX", url: "XXXXXXXXXXXXXXX" },
         { name: "XXXXXXXXXXXXXXX  #XXXXXXXXXX", url: "XXXXXXXXXXXXXXX" },
