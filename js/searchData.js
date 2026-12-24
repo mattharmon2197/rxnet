@@ -43,7 +43,7 @@ const searchItems = [
         { name: "Syringes/Needles #Inventory", url: "/rxnet/syringes" },
         { name: "SIG Code Sheet (Corp) #Dispensing", url: "https://portaldoctool.cvs.com/retailportalfiles/radar_store/temp/fm/RxConnect_SIG_Codes_Best_Practices.pdf" },
         { name: "SIG Code Sheet (Reddit) #Dispensing", url: "/rxnet/docs/prqrcodes.pdf" },
-        { name: "Nebulizers/Spacers (Legacy - alt) #Dispensing", url: "https://portaldoctool.cvs.com/retailportalfiles/radar_store/temp/fm/Nebulizer_and_Spacer_Support_RxNet_Page_KP_20210618153949167.pptx_2pdf.pdf" },
+        { name: "Nebulizers/Spacers (Legacy - alt) ", url: "https://portaldoctool.cvs.com/retailportalfiles/radar_store/temp/fm/Nebulizer_and_Spacer_Support_RxNet_Page_KP_20210618153949167.pptx_2pdf.pdf" },
         { name: "Naloxone #Dispensing", url: "https://portaldoctool.cvs.com/retailportalfiles/radar_store/temp/store/Naloxone_Program_Support_Page_20240102165341901.pdf" },
         { name: "McKesson #Inventory", url: "https://connect.mckesson.com/content" },
         { name: "PEG Formulations #Inventory", url: "/rxnet/pegforms" },
